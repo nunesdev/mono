@@ -1,3 +1,4 @@
+import { PRICE_BRL } from '../lib/config';
 import type { CtaSource } from '../lib/pixel';
 
 interface HeaderProps {
@@ -21,7 +22,7 @@ export function Header({ onOpenModal }: HeaderProps) {
           onClick={(event) => onOpenModal('header', event.currentTarget)}
           className="cursor-pointer rounded-full border border-hairline-strong bg-transparent px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5 sm:text-sm"
         >
-          Reservar — R$ 99
+          Reservar — R$ {PRICE_BRL}
         </button>
       </div>
     </header>

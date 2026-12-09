@@ -1,3 +1,4 @@
+import { PRICE_BRL } from '../lib/config';
 import type { CtaSource } from '../lib/pixel';
 
 interface OfferSectionProps {
@@ -6,8 +7,8 @@ interface OfferSectionProps {
 
 const OFFER_ITEMS: readonly string[] = [
   '1 bloco Mono em madeira maciça com acabamento à mão',
-  'Acesso vitalício ao app (iOS e Android), sem assinatura mensal',
-  'Leitura NFC no topo + QR Code na cortiça para celulares sem NFC',
+  'App incluso (iOS e Android), sem assinatura mensal',
+  'Leitura instantânea por aproximação (NFC), sem bateria nem Wi-Fi',
   'Desbloqueio de emergência para imprevistos fora de casa',
 ];
 
@@ -21,7 +22,7 @@ export function OfferSection({ onOpenModal }: OfferSectionProps) {
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="mx-auto max-w-xl rounded-2xl border border-hairline-strong bg-surface p-7 sm:p-10">
           <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-            Pré-venda • Lote Piloto
+            Pré-venda
           </p>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -29,13 +30,13 @@ export function OfferSection({ onOpenModal }: OfferSectionProps) {
               id="oferta-heading"
               className="text-[2.5rem] font-medium leading-none tracking-tight text-ink sm:text-[3rem]"
             >
-              R$ 99
+              R$ {PRICE_BRL}
             </h2>
             <span className="text-[14px] text-ink-muted">+ frete calculado no envio</span>
           </div>
 
           <p className="mt-2 text-[13px] text-ink-secondary">
-            Pagamento único. Sem assinatura mensal.
+            Pagamento único.
           </p>
 
           <ul className="mt-7 space-y-3.5 border-t border-hairline pt-6">
@@ -66,11 +67,11 @@ export function OfferSection({ onOpenModal }: OfferSectionProps) {
               onClick={(event) => onOpenModal('offer_card', event.currentTarget)}
               className="w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-medium text-canvas transition-colors hover:bg-ink/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              Garantir o meu por R$ 99
+              Garantir o meu por R$ {PRICE_BRL}
             </button>
 
             <p className="mt-3.5 text-center text-[12px] leading-relaxed text-ink-muted sm:text-[13px]">
-              Nenhuma cobrança hoje. Você só paga quando o lote estiver pronto para envio.
+              Nenhuma cobrança hoje. Você só paga quando estiver pronto para envio.
             </p>
           </div>
         </div>

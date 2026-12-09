@@ -9,7 +9,7 @@ const USE_MODES: readonly UseModeItem[] = [
     title: 'Foco Profundo',
     tag: 'Trabalho e estudo',
     description:
-      'Trava redes sociais e apps de IA (ChatGPT, Claude, Gemini) para trabalhar ou estudar usando a própria cabeça.',
+      'Trava redes sociais e apps de IA (ChatGPT, Claude, Gemini) para trabalhar ou estudar sem distrações nem atalhos.',
   },
   {
     title: 'Pós-Expediente',

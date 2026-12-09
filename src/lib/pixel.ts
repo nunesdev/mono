@@ -1,3 +1,5 @@
+import { PRICE_BRL } from './config';
+
 export type CtaSource = 'header' | 'hero' | 'offer_card';
 export type DeviceOS = 'iPhone' | 'Android';
 
@@ -79,7 +81,7 @@ export function trackInitiateCheckout(ctaSource: CtaSource): void {
   }
 
   window.fbq('track', 'InitiateCheckout', {
-    value: 99.0,
+    value: PRICE_BRL,
     currency: 'BRL',
     content_name: 'Mono Lote Piloto',
     cta_source: ctaSource,
@@ -92,7 +94,7 @@ export function trackLead(deviceOs: DeviceOS): void {
   }
 
   window.fbq('track', 'Lead', {
-    value: 99.0,
+    value: PRICE_BRL,
     currency: 'BRL',
     content_name: 'Mono Lote Piloto',
     device_os: deviceOs,

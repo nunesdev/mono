@@ -15,7 +15,7 @@ const STEPS: readonly StepItem[] = [
     number: '02',
     title: 'Encoste no bloco',
     description:
-      'Aproxime o celular do Mono e deixe o bloco longe da sua mesa — na sala, na cozinha ou na gaveta. Os apps escolhidos ficam inacessíveis.',
+      'Aproxime o celular do Mono e deixe o bloco em outro cômodo — na estante, na sala ou na cozinha. Os apps escolhidos ficam inacessíveis.',
   },
   {
     number: '03',

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PRICE_BRL } from '../lib/config';
 import type { CtaSource } from '../lib/pixel';
 
 interface HeroSectionProps {
@@ -91,7 +92,7 @@ function HeroVisualFallback() {
           fill="url(#heroWoodTop)"
         />
 
-        {/* Subtle organic Freijo/Imbuia wood grain lines */}
+        {/* Subtle organic solid wood grain lines */}
         <g stroke="#5F3E23" strokeOpacity="0.18" strokeWidth="1.1" strokeLinecap="round">
           <path d="M142 110 C172 104, 214 96, 250 102" />
           <path d="M128 121 C166 113, 224 105, 276 114" />
@@ -151,7 +152,7 @@ export function HeroSection({ onOpenModal }: HeroSectionProps) {
               onClick={(event) => onOpenModal('hero', event.currentTarget)}
               className="w-full cursor-pointer rounded-full bg-ink px-7 py-3.5 text-[15px] font-medium text-canvas transition-colors hover:bg-ink/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-auto"
             >
-              Reservar no 1º lote — R$ 99
+              Garantir o meu — R$ {PRICE_BRL}
             </button>
 
             <p className="mt-3 text-center text-[12px] text-ink-muted sm:text-left sm:text-[13px]">

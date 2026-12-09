@@ -1,3 +1,5 @@
+import { PRICE_BRL } from '../lib/config';
+
 interface FaqItem {
   question: string;
   answer: string;
@@ -10,19 +12,18 @@ const FAQ_ITEMS: readonly FaqItem[] = [
       'Você tem 2 desbloqueios de emergência imediatos por mês direto no aplicativo. Caso já tenha usado os dois, pode acionar o modo de espera de 20 minutos — um tempo de segurança para resolver imprevistos fora de casa sem abrir brecha para o impulso.',
   },
   {
-    question: 'Por que pagar R$ 99 se o celular já tem Tempo de Uso grátis?',
+    question: `Por que pagar R$ ${PRICE_BRL} se o celular já tem Tempo de Uso grátis?`,
     answer:
       'O bloqueio nativo do sistema está sempre a dois toques de ser ignorado no piloto automático. O Mono tira essa decisão da tela e transfere para o ambiente: para destravar, você precisa levantar da cadeira e ir até outro cômodo.',
   },
   {
-    question: 'Funciona no Android sem NFC?',
+    question: 'Funciona no meu celular?',
     answer:
-      'Sim. A base de cortiça natural traz um QR Code discreto gravado para que qualquer Android sem leitor NFC possa travar e destravar pela câmera com a mesma fricção física.',
+      'Funciona em qualquer iPhone (XR/XS ou superior) e celulares Android com leitor NFC.',
   },
   {
     question: 'Precisa pagar mensalidade depois?',
-    answer:
-      'Não. O valor de R$ 99 é um pagamento único (mais o frete calculado no envio) e garante acesso vitalício ao aplicativo para iOS e Android, sem cobranças recorrentes.',
+    answer: `Não. O valor de R$ ${PRICE_BRL} é um pagamento único (mais o frete calculado no envio), com app incluso (iOS e Android), sem assinatura mensal ou taxas recorrentes.`,
   },
   {
     question: 'Ele bloqueia ligações, Uber ou banco?',

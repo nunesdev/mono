@@ -1,3 +1,4 @@
+import { PRICE_BRL } from './config';
 import type { CtaSource, DeviceOS } from './pixel';
 
 export interface UtmParams {
@@ -11,7 +12,7 @@ export interface LeadPayload extends UtmParams {
   contact: string;
   device_os: DeviceOS;
   cta_source: CtaSource;
-  price_shown: 99;
+  price_shown: number;
   created_at: string;
 }
 
@@ -160,17 +161,19 @@ export async function submitLead(input: SubmitLeadInput): Promise<SubmitLeadResu
     contact: input.contact.trim(),
     device_os: input.deviceOs,
     cta_source: input.ctaSource,
-    price_shown: 99,
+    price_shown: PRICE_BRL,
     created_at: new Date().toISOString(),
     ...utms,
   };
 
   const endpoint = resolveLeadEndpoint();
   if (!endpoint) {
+    console.error(
+      '[Mono Leads] Endpoint de leads não configurado. Defina VITE_LEAD_ENDPOINT ou VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY no arquivo .env.'
+    );
     return {
       ok: false,
-      error:
-        'Destino de leads não configurado neste ambiente. Configure VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY ou VITE_LEAD_ENDPOINT no arquivo .env.',
+      error: 'Não foi possível concluir sua reserva agora. Tente novamente em instantes.',
     };
   }
 

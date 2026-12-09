@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { PRICE_BRL } from '../lib/config';
 import { submitLead, validateContact } from '../lib/leads';
 import { trackLead, type CtaSource, type DeviceOS } from '../lib/pixel';
 
@@ -169,13 +170,13 @@ export function PreOrderModal({ isOpen, ctaSource, onClose }: PreOrderModalProps
               id={titleId}
               className="mt-5 text-[1.375rem] font-medium leading-tight tracking-tight text-ink"
             >
-              Sua prioridade no 1º lote está garantida.
+              Você está na lista de prioridade.
             </h2>
 
             <p id={descriptionId} className="mt-3 text-[14px] leading-relaxed text-ink-secondary">
-              Recebemos seu contato ({contact.trim()}) para o Mono ({deviceOs}). Assim que o lote
-              piloto artesanal estiver pronto para envio, avisaremos você primeiro com o link de
-              pagamento único de R$ 99 + frete.
+              Recebemos seu contato ({contact.trim()}) para o Mono ({deviceOs}). Estamos abrindo a
+              lista de prioridade para a primeira tiragem — nenhuma cobrança é feita hoje e você só
+              paga (R$ {PRICE_BRL} + frete) quando estiver pronto para envio.
             </p>
 
             <button
@@ -189,20 +190,19 @@ export function PreOrderModal({ isOpen, ctaSource, onClose }: PreOrderModalProps
         ) : (
           <div>
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-              Pré-venda • R$ 99
+              Pré-venda • R$ {PRICE_BRL}
             </p>
 
             <h2
               id={titleId}
               className="mt-2 pr-8 text-[1.375rem] font-medium leading-tight tracking-tight text-ink"
             >
-              Reserve sua unidade no 1º lote.
+              Reserve sua unidade na primeira tiragem.
             </h2>
 
             <p id={descriptionId} className="mt-2.5 text-[14px] leading-relaxed text-ink-secondary">
-              Nosso primeiro lote artesanal em madeira maciça está em produção. Nenhuma cobrança é
-              feita hoje — você entra na lista de prioridade e só paga quando estiver pronto para
-              envio.
+              Estamos abrindo a lista de prioridade para a primeira tiragem. Nenhuma cobrança é
+              feita hoje — você só paga quando estiver pronto para envio.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
@@ -286,11 +286,11 @@ export function PreOrderModal({ isOpen, ctaSource, onClose }: PreOrderModalProps
                 disabled={status === 'submitting'}
                 className="w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-medium text-canvas transition-colors hover:bg-ink/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {status === 'submitting' ? 'Reservando...' : 'Confirmar reserva — R$ 99'}
+                {status === 'submitting' ? 'Reservando...' : `Confirmar reserva — R$ ${PRICE_BRL}`}
               </button>
 
               <p className="text-center text-[12px] text-ink-muted">
-                Sem spam. Usamos seu contato apenas para avisar do envio do 1º lote.
+                Sem spam. Usamos seu contato apenas para avisar quando o envio for liberado.
               </p>
             </form>
           </div>
