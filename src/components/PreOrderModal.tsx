@@ -1,60 +1,67 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { trackWaitlistPlanSwitch, trackWaitlistSubmit } from '../lib/analytics';
-import { OFFER_PLANS, type DeviceType, type OfferPlanId } from '../lib/config';
-import { submitLead, validateContact } from '../lib/leads';
-import type { CtaSource } from '../lib/pixel';
+import { OFFER_PLANS, type OfferPlanId } from '../lib/config';
+import { trackPlanIntent, trackWaitlistLead } from '../lib/pixel';
+import {
+  isValidEmail,
+  submitWaitlistLead,
+  WaitlistError,
+  type WaitlistPlatform,
+} from '../lib/waitlist';
 
 interface PreOrderModalProps {
   isOpen: boolean;
   initialPlan: OfferPlanId;
-  ctaSource: CtaSource;
   onClose: () => void;
 }
 
 const PLAN_OPTIONS: readonly OfferPlanId[] = ['single_1', 'kit_2'];
 
-const DEVICE_OPTIONS: readonly { value: DeviceType; label: string }[] = [
+const PLATFORM_OPTIONS: readonly { value: WaitlistPlatform; label: string }[] = [
   { value: 'iphone', label: 'iPhone' },
   { value: 'android', label: 'Android' },
 ];
 
-export function PreOrderModal({
-  isOpen,
-  initialPlan,
-  ctaSource,
-  onClose,
-}: PreOrderModalProps) {
+export function PreOrderModal({ isOpen, initialPlan, onClose }: PreOrderModalProps) {
   const titleId = useId();
   const descriptionId = useId();
-  const contactInputId = useId();
+  const emailInputId = useId();
+  const whatsappInputId = useId();
   const planSwitcherLabelId = useId();
-  const deviceLabelId = useId();
+  const platformLabelId = useId();
 
-  const contactInputRef = useRef<HTMLInputElement | null>(null);
+  const emailInputRef = useRef<HTMLInputElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const [selectedPlan, setSelectedPlan] = useState<OfferPlanId>(initialPlan);
-  const [device, setDevice] = useState<DeviceType | null>(null);
-  const [contact, setContact] = useState('');
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
+  const [platform, setPlatform] = useState<WaitlistPlatform | null>(null);
+  const [email, setEmail] = useState('');
+  const [whatsapp, setWhatsapp] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const activePlan = OFFER_PLANS[selectedPlan];
-  const selectedDeviceLabel =
-    device === 'iphone' ? 'iPhone' : device === 'android' ? 'Android' : '';
+  const selectedPlatformLabel =
+    platform === 'iphone' ? 'iPhone' : platform === 'android' ? 'Android' : '';
 
-  // Sync pre-selected plan and reset device/transient state whenever modal opens
+  function resetFormState(nextPlan: OfferPlanId = initialPlan) {
+    setSelectedPlan(nextPlan);
+    setPlatform(null);
+    setEmail('');
+    setWhatsapp('');
+    setErrorMessage(null);
+    setIsSubmitting(false);
+    setIsSuccess(false);
+  }
+
+  // Sync pre-selected plan on open and reset errors (preserving clean initial state)
   useEffect(() => {
     if (!isOpen) {
       return;
     }
 
     setSelectedPlan(initialPlan);
-    setDevice(null);
-    setValidationError(null);
-    setSubmitError(null);
-    setStatus('idle');
+    setErrorMessage(null);
   }, [isOpen, initialPlan]);
 
   // Manage initial focus when modal opens or transitions to success
@@ -64,17 +71,17 @@ export function PreOrderModal({
     }
 
     const frame = window.requestAnimationFrame(() => {
-      if (status === 'success') {
+      if (isSuccess) {
         closeButtonRef.current?.focus();
       } else {
-        contactInputRef.current?.focus();
+        emailInputRef.current?.focus();
       }
     });
 
     return () => window.cancelAnimationFrame(frame);
-  }, [isOpen, status]);
+  }, [isOpen, isSuccess]);
 
-  // Lock background scroll while modal is open & handle ESC key
+  // Lock background scroll while modal is open & handle Escape key
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -84,8 +91,11 @@ export function PreOrderModal({
     document.body.style.overflow = 'hidden';
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && status !== 'submitting') {
+      if (event.key === 'Escape' && !isSubmitting) {
         event.preventDefault();
+        if (isSuccess) {
+          resetFormState(initialPlan);
+        }
         onClose();
       }
     };
@@ -96,75 +106,83 @@ export function PreOrderModal({
       document.body.style.overflow = previousBodyOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose, status]);
+  }, [isOpen, isSubmitting, isSuccess, initialPlan, onClose]);
 
   if (!isOpen) {
     return null;
   }
 
-  function handlePlanSwitch(nextPlan: OfferPlanId) {
-    if (nextPlan === selectedPlan || status === 'submitting') {
+  function handleClose() {
+    if (isSubmitting) {
       return;
     }
 
-    trackWaitlistPlanSwitch(selectedPlan, nextPlan);
+    if (isSuccess) {
+      resetFormState(initialPlan);
+    }
+
+    onClose();
+  }
+
+  function handlePlanSwitch(nextPlan: OfferPlanId) {
+    if (nextPlan === selectedPlan || isSubmitting) {
+      return;
+    }
+
     setSelectedPlan(nextPlan);
-    if (submitError) {
-      setSubmitError(null);
+    trackPlanIntent(nextPlan);
+    if (errorMessage) {
+      setErrorMessage(null);
     }
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (status === 'submitting') {
+    if (isSubmitting) {
       return;
     }
 
-    setSubmitError(null);
+    setErrorMessage(null);
 
-    if (!device) {
-      setValidationError('Selecione se você usa iPhone ou Android para continuar.');
+    if (!platform) {
+      setErrorMessage('Selecione se você usa iPhone ou Android para continuar.');
       return;
     }
 
-    const contactCheck = validateContact(contact);
-    if (!contactCheck.valid) {
-      setValidationError(contactCheck.message ?? 'Preencha seu WhatsApp ou e-mail.');
-      contactInputRef.current?.focus();
+    if (!isValidEmail(email)) {
+      setErrorMessage('Informe um e-mail válido para entrar na lista.');
+      emailInputRef.current?.focus();
       return;
     }
 
-    setValidationError(null);
-    setStatus('submitting');
+    setIsSubmitting(true);
 
-    const result = await submitLead({
-      contact,
-      plan: selectedPlan,
-      device,
-      ctaSource,
-    });
+    try {
+      await submitWaitlistLead({
+        plan: selectedPlan,
+        platform,
+        email,
+        whatsapp: whatsapp.trim() || undefined,
+      });
 
-    if (result.ok) {
-      // Fire conversion events ONLY after HTTP 2xx confirmation
-      trackWaitlistSubmit(selectedPlan, device);
-      setStatus('success');
-      return;
-    }
-
-    setStatus('idle');
-    setSubmitError(result.error);
-  }
-
-  function handleBackdropClick() {
-    if (status !== 'submitting') {
-      onClose();
+      // Fire Lead + custom waitlist_submit event ONLY after RPC resolves without error
+      trackWaitlistLead(selectedPlan, platform);
+      setIsSuccess(true);
+    } catch (err) {
+      const message =
+        err instanceof WaitlistError
+          ? err.message
+          : 'Não foi possível concluir seu cadastro agora. Tente novamente em instantes.';
+      setErrorMessage(message);
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-5"
-      onClick={handleBackdropClick}
+      onClick={handleClose}
     >
       <div
         role="dialog"
@@ -178,8 +196,8 @@ export function PreOrderModal({
         <button
           ref={closeButtonRef}
           type="button"
-          onClick={onClose}
-          disabled={status === 'submitting'}
+          onClick={handleClose}
+          disabled={isSubmitting}
           aria-label="Fechar janela da lista de espera"
           className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-well hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-40"
         >
@@ -193,7 +211,7 @@ export function PreOrderModal({
           </svg>
         </button>
 
-        {status === 'success' ? (
+        {isSuccess ? (
           <div className="py-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong bg-well text-ink">
               <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" aria-hidden="true">
@@ -218,23 +236,33 @@ export function PreOrderModal({
               id={descriptionId}
               className="mt-3 text-[14px] leading-relaxed text-ink-secondary lining-nums"
             >
-              Recebemos seu contato ({contact.trim()}) para{' '}
-              <span className="font-medium text-ink">{activePlan.summaryText}</span> (
-              {selectedDeviceLabel}). Nenhuma cobrança é feita hoje — avisaremos assim que estiver
-              pronto para envio.
+              Registramos seu e-mail (<span className="text-ink">{email.trim().toLowerCase()}</span>
+              ) na lista de espera do Mono. Nenhuma cobrança é feita hoje — avisaremos assim que o
+              envio for liberado.
             </p>
+
+            <dl className="mt-5 space-y-2 rounded-xl border border-hairline bg-well/60 p-3.5 text-[13px] lining-nums">
+              <div className="flex items-baseline justify-between gap-3">
+                <dt className="text-ink-muted">Opção</dt>
+                <dd className="text-right font-medium text-ink">{activePlan.summaryText}</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-3 border-t border-hairline pt-2">
+                <dt className="text-ink-muted">Aparelho</dt>
+                <dd className="font-medium text-ink">{selectedPlatformLabel}</dd>
+              </div>
+            </dl>
 
             <button
               type="button"
-              onClick={onClose}
-              className="mt-7 w-full cursor-pointer rounded-full bg-ink px-6 py-3 text-[14px] font-medium text-canvas transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              onClick={handleClose}
+              className="mt-6 w-full cursor-pointer rounded-full bg-ink px-6 py-3 text-[14px] font-medium text-canvas transition-colors hover:bg-ink/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              Voltar para a página
+              Fechar
             </button>
           </div>
         ) : (
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A5638]">
               Lista de espera • iPhone ou Android com NFC
             </p>
 
@@ -246,8 +274,8 @@ export function PreOrderModal({
             </h2>
 
             <p id={descriptionId} className="mt-2 text-[14px] leading-relaxed text-ink-secondary">
-              Estamos abrindo a lista de prioridade para a primeira tiragem. Nenhuma cobrança é
-              feita hoje — você só paga quando estiver pronto para envio.
+              Nenhuma cobrança é feita hoje — você entra na lista de prioridade e só paga quando
+              estiver pronto para envio.
             </p>
 
             {/* Selected Option Summary + Plan Switcher */}
@@ -275,8 +303,9 @@ export function PreOrderModal({
                       key={planId}
                       type="button"
                       aria-pressed={isSelected}
+                      disabled={isSubmitting}
                       onClick={() => handlePlanSwitch(planId)}
-                      className={`cursor-pointer rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                      className={`cursor-pointer rounded-lg border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60 ${
                         isSelected
                           ? planId === 'kit_2'
                             ? 'border-[#7A5638] bg-surface text-ink'
@@ -297,29 +326,29 @@ export function PreOrderModal({
             </div>
 
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-              {/* Required Field 1: Device Toggle (no pre-selection) */}
+              {/* Required Field 1: Platform Toggle (starts unselected) */}
               <div>
-                <span id={deviceLabelId} className="block text-[13px] font-medium text-ink">
+                <span id={platformLabelId} className="block text-[13px] font-medium text-ink">
                   Qual aparelho você usa?
                 </span>
                 <div
                   role="group"
-                  aria-labelledby={deviceLabelId}
+                  aria-labelledby={platformLabelId}
                   className="mt-2 grid grid-cols-2 gap-2.5"
                 >
-                  {DEVICE_OPTIONS.map((option) => {
-                    const isSelected = device === option.value;
+                  {PLATFORM_OPTIONS.map((option) => {
+                    const isSelected = platform === option.value;
                     return (
                       <button
                         key={option.value}
                         type="button"
                         aria-pressed={isSelected}
+                        disabled={isSubmitting}
                         onClick={() => {
-                          setDevice(option.value);
-                          if (validationError) setValidationError(null);
-                          if (submitError) setSubmitError(null);
+                          setPlatform(option.value);
+                          if (errorMessage) setErrorMessage(null);
                         }}
-                        className={`cursor-pointer rounded-xl border px-4 py-3 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                        className={`cursor-pointer rounded-xl border px-4 py-3 text-[14px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:opacity-60 ${
                           isSelected
                             ? 'border-ink bg-ink text-canvas'
                             : 'border-hairline-strong bg-canvas text-ink hover:border-ink/50'
@@ -332,52 +361,75 @@ export function PreOrderModal({
                 </div>
               </div>
 
-              {/* Required Field 2: Email or WhatsApp */}
+              {/* Required Field 2: Email */}
               <div>
                 <label
-                  htmlFor={contactInputId}
+                  htmlFor={emailInputId}
                   className="block text-[13px] font-medium text-ink"
                 >
-                  E-mail ou WhatsApp
+                  E-mail
                 </label>
                 <input
-                  ref={contactInputRef}
-                  id={contactInputId}
-                  name="contact"
-                  type="text"
+                  ref={emailInputRef}
+                  id={emailInputId}
+                  name="email"
+                  type="email"
                   autoComplete="email"
                   required
-                  value={contact}
+                  disabled={isSubmitting}
+                  value={email}
                   onChange={(event) => {
-                    setContact(event.target.value);
-                    if (validationError) setValidationError(null);
-                    if (submitError) setSubmitError(null);
+                    setEmail(event.target.value);
+                    if (errorMessage) setErrorMessage(null);
                   }}
-                  placeholder="voce@email.com ou (11) 99999-9999"
-                  aria-invalid={Boolean(validationError && !validateContact(contact).valid)}
-                  className="mt-2 w-full rounded-xl border border-hairline-strong bg-canvas px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/75 transition-colors focus:border-ink focus:outline-none"
+                  placeholder="voce@email.com"
+                  aria-invalid={Boolean(errorMessage && !isValidEmail(email))}
+                  className="mt-1.5 w-full rounded-xl border border-hairline-strong bg-canvas px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/75 transition-colors focus:border-ink focus:outline-none disabled:opacity-60"
                 />
               </div>
 
-              {/* Validation or Submission Error */}
-              {(validationError || submitError) && (
-                <p
-                  role="alert"
-                  className="rounded-xl border border-hairline-strong bg-well px-3.5 py-2.5 text-[13px] leading-snug text-ink"
+              {/* Optional Field 3: WhatsApp */}
+              <div>
+                <label
+                  htmlFor={whatsappInputId}
+                  className="flex items-baseline justify-between text-[13px] font-medium text-ink"
                 >
-                  {validationError ?? submitError}
-                </p>
-              )}
+                  <span>WhatsApp</span>
+                  <span className="text-[11.5px] font-normal text-ink-muted">Opcional</span>
+                </label>
+                <input
+                  id={whatsappInputId}
+                  name="whatsapp"
+                  type="tel"
+                  autoComplete="tel"
+                  disabled={isSubmitting}
+                  value={whatsapp}
+                  onChange={(event) => {
+                    setWhatsapp(event.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
+                  placeholder="(11) 99999-9999"
+                  className="mt-1.5 w-full rounded-xl border border-hairline-strong bg-canvas px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted/75 lining-nums transition-colors focus:border-ink focus:outline-none disabled:opacity-60"
+                />
+              </div>
 
               <button
                 type="submit"
-                disabled={status === 'submitting'}
+                disabled={isSubmitting}
                 className="w-full cursor-pointer rounded-full bg-ink px-6 py-3.5 text-[15px] font-medium text-canvas lining-nums transition-colors hover:bg-ink/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {status === 'submitting'
-                  ? 'Enviando...'
-                  : `Entrar na lista — ${activePlan.title}`}
+                {isSubmitting ? 'Entrando na lista...' : `Entrar na lista — ${activePlan.title}`}
               </button>
+
+              {/* Discreet error feedback directly below submit button */}
+              {errorMessage && (
+                <p
+                  role="alert"
+                  className="text-center text-[13px] leading-snug text-[#7A5638]"
+                >
+                  {errorMessage}
+                </p>
+              )}
 
               <p className="text-center text-[12px] text-ink-muted">
                 Sem spam. Usamos seu contato apenas para avisar quando o envio for liberado.

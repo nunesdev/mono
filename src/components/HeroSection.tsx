@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { PRICE_BRL } from '../lib/config';
+import type { CtaSource } from '../lib/pixel';
 
-export function HeroSection() {
+interface HeroSectionProps {
+  onOpenModal: (source: CtaSource, triggerEl?: HTMLElement | null) => void;
+}
+
+export function HeroSection({ onOpenModal }: HeroSectionProps) {
   const [imgSrc, setImgSrc] = useState('/hero-mono.webp');
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -65,12 +70,13 @@ export function HeroSection() {
             </p>
 
             <div className="mt-6 md:mt-5">
-              <a
-                href="#ofertas"
+              <button
+                type="button"
+                onClick={(event) => onOpenModal('hero', event.currentTarget)}
                 className="inline-flex w-full cursor-pointer items-center justify-center rounded-full bg-canvas px-7 py-3.5 text-[15px] font-medium text-ink lining-nums transition-colors hover:bg-canvas/90 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-canvas sm:w-auto"
               >
                 Garantir o meu — R$&nbsp;{PRICE_BRL}
-              </a>
+              </button>
 
               <p className="mt-3 text-[12px] text-canvas/65 sm:text-[13px]">
                 Pagamento único • Sem mensalidade • iPhone ou Android com NFC
