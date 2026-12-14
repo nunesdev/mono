@@ -4,10 +4,10 @@ export function Footer() {
       <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-3 px-5 text-[13px] text-ink-muted sm:flex-row sm:items-center sm:px-8">
         <p className="tracking-[0.02em]">mono — feito no Brasil</p>
         <a
-          href="mailto:contato@withheiz.com"
+          href="mailto:hello@withheiz.com"
           className="transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
         >
-          contato@withheiz.com
+          hello@withheiz.com
         </a>
       </div>
     </footer>

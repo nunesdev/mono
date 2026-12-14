@@ -1,5 +1,3 @@
-import { PRICE_BRL } from '../lib/config';
-
 interface FaqItem {
   question: string;
   answer: string;
@@ -7,28 +5,29 @@ interface FaqItem {
 
 const FAQ_ITEMS: readonly FaqItem[] = [
   {
-    question: 'E se eu sair de casa e esquecer de destravar?',
+    question: 'O Mono bloqueia ligações, WhatsApp, Uber ou app do banco?',
     answer:
-      'Você tem 2 desbloqueios de emergência imediatos por mês direto no aplicativo. Caso já tenha usado os dois, pode acionar o modo de espera de 20 minutos — um tempo de segurança para resolver imprevistos fora de casa sem abrir brecha para o impulso.',
+      'Não. Você escolhe exatamente quais aplicativos quer travar em cada sessão. Chamadas, mensagens importantes, bancos, mapas e câmera podem continuar sempre liberados.',
   },
   {
-    question: `Por que pagar R$ ${PRICE_BRL} se o celular já tem Tempo de Uso grátis?`,
+    question: 'E se eu sair de casa com o celular bloqueado e tiver uma emergência?',
     answer:
-      'O bloqueio nativo do sistema está sempre a dois toques de ser ignorado no piloto automático. O Mono tira essa decisão da tela e transfere para o ambiente: para destravar, você precisa levantar da cadeira e ir até outro cômodo.',
+      'O aplicativo conta com um desbloqueio de emergência para imprevistos fora de casa, mantendo a segurança sem transformar o bloqueio em algo fácil de burlar no dia a dia.',
   },
   {
-    question: 'Funciona no meu celular?',
+    question: 'Precisa carregar na tomada ou trocar bateria?',
     answer:
-      'Funciona em qualquer iPhone (XR/XS ou superior) e celulares Android com leitor NFC.',
+      'Não. O Mono utiliza tecnologia NFC passiva: não tem bateria, não usa fios e não precisa de manutenção.',
   },
   {
-    question: 'Precisa pagar mensalidade depois?',
-    answer: `Não. O valor de R$ ${PRICE_BRL} é um pagamento único (mais o frete calculado no envio), com app incluso (iOS e Android), sem assinatura mensal ou taxas recorrentes.`,
+    question: 'Funciona com capinha no iPhone e no Android?',
+    answer:
+      'Sim, funciona com a maioria das capinhas de uso diário. Basta que o seu iPhone ou Android tenha leitor NFC ativo.',
   },
   {
-    question: 'Ele bloqueia ligações, Uber ou banco?',
+    question: 'Qual é a garantia?',
     answer:
-      'Não. Você escolhe exatamente quais aplicativos entram em cada modo de uso. Ligações, aplicativos de banco, mapas, transporte e ferramentas essenciais continuam sempre liberados.',
+      'Você tem 7 dias corridos após o recebimento para testar e devolver com reembolso integral conforme o Código de Defesa do Consumidor, além de 1 ano de garantia contra defeitos de fabricação ou falha no chip NFC.',
   },
 ];
 
@@ -36,18 +35,18 @@ export function FaqSection() {
   return (
     <section
       aria-labelledby="faq-heading"
-      className="border-t border-hairline bg-canvas py-16 sm:py-24"
+      className="border-t border-hairline bg-canvas py-16 md:py-24"
     >
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <div>
-          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-            Perguntas frequentes
+          <p className="text-xs font-medium uppercase tracking-widest text-[#7A5638]">
+            PERGUNTAS FREQUENTES
           </p>
           <h2
             id="faq-heading"
             className="mt-3 text-[1.625rem] font-medium leading-[1.2] tracking-tight text-ink sm:text-[2rem]"
           >
-            Dúvidas antes de reservar.
+            Dúvidas frequentes
           </h2>
         </div>
 
@@ -70,7 +69,7 @@ export function FaqSection() {
                   </svg>
                 </span>
               </summary>
-              <p className="mt-3 pr-8 text-[14px] leading-[1.65] text-ink-secondary sm:text-[15px]">
+              <p className="mt-3 pr-8 text-[14px] leading-[1.65] text-ink-secondary lining-nums sm:text-[15px]">
                 {item.answer}
               </p>
             </details>

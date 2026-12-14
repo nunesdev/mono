@@ -1,7 +1,4 @@
-import { PRICE_BRL } from './config';
-
 export type CtaSource = 'header' | 'hero' | 'offer_card';
-export type DeviceOS = 'iPhone' | 'Android';
 
 interface FbqFunction {
   (...args: unknown[]): void;
@@ -73,30 +70,4 @@ export function initPixel(): void {
 
   window.fbq('init', pixelId);
   window.fbq('track', 'PageView');
-}
-
-export function trackInitiateCheckout(ctaSource: CtaSource): void {
-  if (typeof window === 'undefined' || !window.fbq) {
-    return;
-  }
-
-  window.fbq('track', 'InitiateCheckout', {
-    value: PRICE_BRL,
-    currency: 'BRL',
-    content_name: 'Mono Lote Piloto',
-    cta_source: ctaSource,
-  });
-}
-
-export function trackLead(deviceOs: DeviceOS): void {
-  if (typeof window === 'undefined' || !window.fbq) {
-    return;
-  }
-
-  window.fbq('track', 'Lead', {
-    value: PRICE_BRL,
-    currency: 'BRL',
-    content_name: 'Mono Lote Piloto',
-    device_os: deviceOs,
-  });
 }

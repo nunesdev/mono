@@ -151,11 +151,11 @@ export function ExplodedViewSection() {
     return (
       <section
         aria-labelledby="exploded-view-heading"
-        className="border-t border-hairline bg-canvas py-16 sm:py-24"
+        className="border-t border-hairline bg-canvas py-16 md:py-24"
       >
         <div className="mx-auto max-w-5xl px-5 sm:px-8">
           <div className="max-w-xl">
-            <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">
+            <p className="text-xs font-medium uppercase tracking-widest text-[#7A5638]">
               Sem bateria. Sem LED. Sem Wi-Fi.
             </p>
             <h2
@@ -197,7 +197,7 @@ export function ExplodedViewSection() {
                   <h3 className="mt-1 text-[17px] font-medium tracking-tight text-ink">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-secondary sm:text-[15px]">
+                  <p className="mt-1.5 text-[14px] leading-[1.6] text-ink-secondary lining-nums sm:text-[15px]">
                     {item.description}
                   </p>
                 </div>
@@ -219,7 +219,7 @@ export function ExplodedViewSection() {
         <div className="mx-auto w-full max-w-5xl px-5 sm:px-8">
           {/* Framing Copy */}
           <div className="max-w-xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-ink-muted sm:text-[12px]">
+            <p className="text-[11px] font-medium uppercase tracking-widest text-[#7A5638] sm:text-xs">
               Sem bateria. Sem LED. Sem Wi-Fi.
             </p>
             <h2
@@ -292,7 +292,7 @@ export function ExplodedViewSection() {
                             {item.title}
                           </h3>
                         </div>
-                        <p className="mt-0.5 pl-[22px] text-[11.5px] leading-[1.35] text-ink-secondary sm:mt-1 sm:pl-[26px] sm:text-[14px] sm:leading-[1.55]">
+                        <p className="mt-0.5 pl-[22px] text-[11.5px] leading-[1.35] text-ink-secondary lining-nums sm:mt-1 sm:pl-[26px] sm:text-[14px] sm:leading-[1.55]">
                           {item.description}
                         </p>
                       </button>

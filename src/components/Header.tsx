@@ -20,9 +20,9 @@ export function Header({ onOpenModal }: HeaderProps) {
         <button
           type="button"
           onClick={(event) => onOpenModal('header', event.currentTarget)}
-          className="cursor-pointer rounded-full border border-hairline-strong bg-transparent px-4 py-2 text-[13px] font-medium text-ink transition-colors hover:border-ink hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5 sm:text-sm"
+          className="cursor-pointer rounded-full border border-hairline-strong bg-transparent px-4 py-2 text-[13px] font-medium text-ink lining-nums transition-colors hover:border-ink hover:bg-ink hover:text-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-5 sm:text-sm"
         >
-          Reservar — R$ {PRICE_BRL}
+          Reservar — R$&nbsp;{PRICE_BRL}
         </button>
       </div>
     </header>

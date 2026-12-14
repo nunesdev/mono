@@ -1,5 +1,5 @@
-import { PRICE_BRL } from './config';
-import type { CtaSource, DeviceOS } from './pixel';
+import { OFFER_PLANS, SHIPPING_FROM_BRL, type DeviceType, type OfferPlanId } from './config';
+import type { CtaSource } from './pixel';
 
 export interface UtmParams {
   utm_source: string | null;
@@ -8,9 +8,18 @@ export interface UtmParams {
   utm_content: string | null;
 }
 
+/**
+ * TODO: Garantir que a tabela `mono_leads` no Supabase (ou webhook em VITE_LEAD_ENDPOINT)
+ * aceite as colunas `plan` (text), `unit_price` (numeric), `shipping_from` (numeric)
+ * e `device` (text: 'iphone' | 'android'), além de `contact`, `cta_source`, `price_shown`,
+ * `created_at` e UTMs.
+ */
 export interface LeadPayload extends UtmParams {
   contact: string;
-  device_os: DeviceOS;
+  plan: OfferPlanId;
+  unit_price: number;
+  shipping_from: number;
+  device: DeviceType;
   cta_source: CtaSource;
   price_shown: number;
   created_at: string;
@@ -18,7 +27,8 @@ export interface LeadPayload extends UtmParams {
 
 export interface SubmitLeadInput {
   contact: string;
-  deviceOs: DeviceOS;
+  plan: OfferPlanId;
+  device: DeviceType;
   ctaSource: CtaSource;
 }
 
@@ -101,13 +111,14 @@ export function validateContact(rawContact: string): { valid: boolean; message?:
   if (!value) {
     return {
       valid: false,
-      message: 'Informe seu WhatsApp ou e-mail para reservar sua vaga.',
+      message: 'Informe seu WhatsApp ou e-mail para entrar na lista.',
     };
   }
 
   const looksLikeEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
   const digitsOnly = value.replace(/\D/g, '');
-  const looksLikePhone = digitsOnly.length >= 10 && digitsOnly.length <= 15 && !/[a-zA-Z]/.test(value);
+  const looksLikePhone =
+    digitsOnly.length >= 10 && digitsOnly.length <= 15 && !/[a-zA-Z]/.test(value);
 
   if (!looksLikeEmail && !looksLikePhone) {
     return {
@@ -156,12 +167,16 @@ function resolveLeadEndpoint(): ResolvedEndpoint | null {
 
 export async function submitLead(input: SubmitLeadInput): Promise<SubmitLeadResult> {
   const utms = getUtmParams();
+  const planConfig = OFFER_PLANS[input.plan];
 
   const payload: LeadPayload = {
     contact: input.contact.trim(),
-    device_os: input.deviceOs,
+    plan: input.plan,
+    unit_price: planConfig.unitPrice,
+    shipping_from: SHIPPING_FROM_BRL,
+    device: input.device,
     cta_source: input.ctaSource,
-    price_shown: PRICE_BRL,
+    price_shown: planConfig.unitPrice,
     created_at: new Date().toISOString(),
     ...utms,
   };
@@ -169,11 +184,12 @@ export async function submitLead(input: SubmitLeadInput): Promise<SubmitLeadResu
   const endpoint = resolveLeadEndpoint();
   if (!endpoint) {
     console.error(
-      '[Mono Leads] Endpoint de leads não configurado. Defina VITE_LEAD_ENDPOINT ou VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY no arquivo .env.'
+      '[Mono Leads] Endpoint de leads não configurado. Defina VITE_LEAD_ENDPOINT ou VITE_SUPABASE_URL + VITE_SUPABASE_ANON_KEY no arquivo .env.',
+      payload
     );
     return {
       ok: false,
-      error: 'Não foi possível concluir sua reserva agora. Tente novamente em instantes.',
+      error: 'Não foi possível concluir seu cadastro agora. Tente novamente em instantes.',
     };
   }
 
@@ -187,7 +203,7 @@ export async function submitLead(input: SubmitLeadInput): Promise<SubmitLeadResu
     if (!response.ok) {
       return {
         ok: false,
-        error: 'Não foi possível concluir sua reserva agora. Tente novamente em instantes.',
+        error: 'Não foi possível concluir seu cadastro agora. Tente novamente em instantes.',
       };
     }
 
@@ -195,7 +211,7 @@ export async function submitLead(input: SubmitLeadInput): Promise<SubmitLeadResu
   } catch {
     return {
       ok: false,
-      error: 'Erro de conexão ao enviar sua reserva. Verifique sua internet e tente novamente.',
+      error: 'Erro de conexão ao enviar seu cadastro. Verifique sua internet e tente novamente.',
     };
   }
 }

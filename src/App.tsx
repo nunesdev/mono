@@ -7,20 +7,42 @@ import { HeroSection } from './components/HeroSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
 import { OfferSection } from './components/OfferSection';
 import { PreOrderModal } from './components/PreOrderModal';
+import { ProblemSection } from './components/ProblemSection';
 import { UseModesSection } from './components/UseModesSection';
-import { trackInitiateCheckout, type CtaSource } from './lib/pixel';
+import { trackOfferIntent } from './lib/analytics';
+import type { OfferPlanId } from './lib/config';
+import type { CtaSource } from './lib/pixel';
 
 export function App() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [ctaSource, setCtaSource] = useState<CtaSource>('hero');
+  const [selectedPlan, setSelectedPlan] = useState<OfferPlanId>('single_1');
+  const [ctaSource, setCtaSource] = useState<CtaSource>('header');
   const lastTriggerRef = useRef<HTMLElement | null>(null);
 
-  const handleOpenModal = useCallback((source: CtaSource, triggerEl?: HTMLElement | null) => {
-    lastTriggerRef.current = triggerEl ?? null;
-    setCtaSource(source);
-    setModalOpen(true);
-    trackInitiateCheckout(source);
-  }, []);
+  const openWaitlist = useCallback(
+    (plan: OfferPlanId, source: CtaSource, triggerEl?: HTMLElement | null) => {
+      lastTriggerRef.current = triggerEl ?? null;
+      setSelectedPlan(plan);
+      setCtaSource(source);
+      setModalOpen(true);
+      trackOfferIntent(plan, source);
+    },
+    []
+  );
+
+  const handleOpenModal = useCallback(
+    (source: CtaSource, triggerEl?: HTMLElement | null) => {
+      openWaitlist('single_1', source, triggerEl);
+    },
+    [openWaitlist]
+  );
+
+  const handleSelectOffer = useCallback(
+    (plan: OfferPlanId, triggerEl?: HTMLElement | null) => {
+      openWaitlist(plan, 'offer_card', triggerEl);
+    },
+    [openWaitlist]
+  );
 
   const handleCloseModal = useCallback(() => {
     setModalOpen(false);
@@ -37,11 +59,19 @@ export function App() {
       <Header onOpenModal={handleOpenModal} />
 
       <main>
-        <HeroSection onOpenModal={handleOpenModal} />
+        {/* Seção 1 — Hero */}
+        <HeroSection />
+        {/* Seção 2 — A Dor e o Problema Real */}
+        <ProblemSection />
+        {/* Seção 3 — Como Funciona */}
         <HowItWorksSection />
+        {/* Seção 4 — Benefícios no Dia a Dia */}
         <UseModesSection />
+        {/* Seção 5 — O Objeto */}
         <ExplodedViewSection />
-        <OfferSection onOpenModal={handleOpenModal} />
+        {/* Seção 6 — Investimento e Ofertas */}
+        <OfferSection onSelectOffer={handleSelectOffer} />
+        {/* Seção 7 — Perguntas Frequentes */}
         <FaqSection />
       </main>
 
@@ -49,6 +79,7 @@ export function App() {
 
       <PreOrderModal
         isOpen={modalOpen}
+        initialPlan={selectedPlan}
         ctaSource={ctaSource}
         onClose={handleCloseModal}
       />

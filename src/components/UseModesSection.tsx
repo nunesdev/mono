@@ -1,64 +1,64 @@
-interface UseModeItem {
+interface BenefitItem {
+  number: string;
   title: string;
-  tag: string;
   description: string;
 }
 
-const USE_MODES: readonly UseModeItem[] = [
+const DAILY_BENEFITS: readonly BenefitItem[] = [
   {
-    title: 'Foco Profundo',
-    tag: 'Trabalho e estudo',
+    number: '01',
+    title: 'Trabalho e estudo sem interrupções',
     description:
-      'Trava redes sociais e apps de IA (ChatGPT, Claude, Gemini) para trabalhar ou estudar sem distrações nem atalhos.',
+      'Encoste antes de começar e deixe o bloco longe da mesa. Você entra em foco profundo sem quebrar o raciocínio a cada notificação ou pausa automática no feed.',
   },
   {
-    title: 'Pós-Expediente',
-    tag: 'Fim do dia',
+    number: '02',
+    title: 'Noites longe da tela na cama',
     description:
-      'Bloqueia WhatsApp, e-mail e Slack ao chegar em casa, mantendo ligações liberadas para emergências.',
+      'Mantenha o celular no quarto como despertador, mas sem Instagram, TikTok ou YouTube. Com o Mono dormindo na sala, o último gesto do dia deixa de ser rolar tela.',
   },
   {
-    title: 'Noite Limpa',
-    tag: 'Antes de dormir',
+    number: '03',
+    title: 'Presença de verdade fora do trabalho',
     description:
-      'Deixe o bloco na cozinha antes de dormir e encerre o hábito automático de rolar a tela na cama.',
+      'Jantar, ler, treinar ou ficar com quem você gosta sem a mão ir automaticamente para o bolso. O celular continua útil para o essencial, sem disputar sua atenção.',
   },
 ];
 
 export function UseModesSection() {
   return (
     <section
-      aria-labelledby="modos-de-uso-heading"
-      className="border-t border-hairline bg-canvas py-16 sm:py-24"
+      aria-labelledby="beneficios-heading"
+      className="border-t border-hairline bg-canvas py-16 md:py-24"
     >
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
         <div className="max-w-xl">
-          <p className="text-[12px] font-medium uppercase tracking-[0.14em] text-ink-muted">
-            Modos de uso
+          <p className="text-xs font-medium uppercase tracking-widest text-[#7A5638]">
+            NO SEU DIA A DIA
           </p>
           <h2
-            id="modos-de-uso-heading"
+            id="beneficios-heading"
             className="mt-3 text-[1.625rem] font-medium leading-[1.2] tracking-tight text-ink sm:text-[2rem]"
           >
-            Um objeto, diferentes fronteiras ao longo do dia.
+            Onde o Mono muda a sua rotina.
           </h2>
         </div>
 
         <div className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 md:grid-cols-3 md:gap-5">
-          {USE_MODES.map((mode) => (
+          {DAILY_BENEFITS.map((benefit) => (
             <article
-              key={mode.title}
+              key={benefit.title}
               className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-6 sm:p-7"
             >
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-ink-muted">
-                  {mode.tag}
-                </p>
-                <h3 className="mt-3 text-[18px] font-medium tracking-tight text-ink">
-                  {mode.title}
+                <span className="text-[11px] font-medium tabular-nums lining-nums tracking-[0.12em] text-ink-muted">
+                  {benefit.number}
+                </span>
+                <h3 className="mt-3 text-[18px] font-medium leading-snug tracking-tight text-ink">
+                  {benefit.title}
                 </h3>
                 <p className="mt-2.5 text-[14px] leading-[1.65] text-ink-secondary sm:text-[15px]">
-                  {mode.description}
+                  {benefit.description}
                 </p>
               </div>
             </article>

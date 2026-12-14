@@ -9,6 +9,7 @@
   --color-ink: #1A1A1A;
   --color-ink-secondary: #57534E;
   --color-ink-muted: #78716C;
+  --color-wood: #7A5638;
   --color-hairline: #E5E0D8;
   --color-hairline-strong: #DCD6CC;
 }
@@ -32,6 +33,11 @@
     font-variant-numeric: lining-nums;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  input {
+    font-variant-numeric: lining-nums;
   }
 
   /* Native FAQ details styling */
